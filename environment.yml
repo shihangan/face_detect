@@ -1,0 +1,17 @@
+name: face
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.9
+  - pip
+  - cmake
+  - make
+  - gxx_linux-64 # Compilers for Linux
+  - dlib
+  - pip:
+    - tensorflow==2.12
+    - insightface
+    - onnxruntime
+    - openpyxl
+    - opencv-python-headless

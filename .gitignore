@@ -1,0 +1,43 @@
+# General
+__pycache__/
+*.py[cod]
+*.so
+
+# Environment
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / Packaging
+.dist/
+dist/
+build/
+*.egg-info/
+
+# DeepFace
+/deepface/tests/
+/deepface/deepface/models/weights/
+*.h5
+*.h5.zip
+*.dat
+*.bz2
+
+# Large files
+VGGFace2_DeepFace_weights_val-0.9034.h5.zip
+shape_predictor_68_face_landmarks.dat.bz2
+
+# Output
+out/
+tmp_result.json
+tmp_result.txt
+
+# IDE
+.vscode/
+.idea/
+
+
+.AAA_old_version/

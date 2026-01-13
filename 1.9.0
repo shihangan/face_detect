@@ -1,0 +1,4 @@
+Looking in indexes: https://pypi.tuna.tsinghua.edu.cn/simple/
+Requirement already satisfied: insightface in e:\anaconda3\envs\face\lib\site-packages (0.7.3)
+Requirement already satisfied: onnxruntime in e:\anaconda3\envs\face\lib\site-packages (1.19.2)
+Requirement already satisfied: typing-extensions in e:\anaconda3\envs\face\lib\site-packages (4.13.2)
