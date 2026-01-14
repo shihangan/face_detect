@@ -1,17 +1,29 @@
 name: face
 channels:
   - conda-forge
+  - pytorch
   - defaults
 dependencies:
-  - python=3.9
-  - pip
+  - python=3.10
+  - pytorch>=2.0.0
+  - torchvision>=0.15.0
+  - torchaudio>=2.0.0
   - cmake
   - make
-  - gxx_linux-64 # Compilers for Linux
   - dlib
+  - pip
   - pip:
-    - tensorflow==2.12
-    - insightface
+    - keras>=3.0.0
+    - insightface>=0.7.3
     - onnxruntime
     - openpyxl
     - opencv-python-headless
+    - gdown>=3.10.1
+    - mtcnn>=0.1.0
+    - retina-face>=0.0.14
+    - Flask>=1.1.2
+    - flask_cors>=4.0.1
+    - fire>=0.4.0
+
+variables:
+  KERAS_BACKEND: torch

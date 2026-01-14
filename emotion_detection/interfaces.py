@@ -192,7 +192,7 @@ def _deepface_analyze(img_bgr: np.ndarray) -> Dict[str, Any]:
         img_bgr,
         actions=["age", "gender", "race", "emotion"],
         enforce_detection=False,
-        detector_backend="retinaface",
+        detector_backend="opencv",
     )
     # DeepFace.analyze 可能返回列表或字典；统一为字典
     if isinstance(result, list):

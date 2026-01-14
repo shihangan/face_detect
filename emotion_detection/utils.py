@@ -45,38 +45,47 @@ def ensure_dir(path: str) -> str:
 
 
 def set_tf_gpu_mode(enable_gpu: bool) -> None:
-    """根据参数尝试设置TensorFlow的GPU或CPU模式（软切换），并输出诊断信息"""
+    """设置 PyTorch/Keras GPU 或 CPU 模式，并输出诊断信息"""
     try:
-        import tensorflow as tf  # type: ignore
-
-        print(f"[info] TensorFlow 版本: {getattr(tf, '__version__', 'unknown')}")
-
+        import torch
+        import os
+        
+        print(f"[info] PyTorch 版本: {torch.__version__}")
+        print(f"[info] Keras Backend: {os.environ.get('KERAS_BACKEND', 'not set')}")
+        
         if enable_gpu:
-            # 查询物理GPU并尝试设置显存按需增长
-            gpus = tf.config.list_physical_devices("GPU")
-            print(f"[info] 物理GPU设备: {gpus}")
-            if not gpus:
-                print("[warn] 未检测到可用GPU，回退到CPU模式")
-                try:
-                    tf.config.set_visible_devices([], "GPU")
-                except Exception:
-                    pass
-                return
-
-            # 为每块GPU设置按需分配，避免一次性占满显存
-            for gpu in gpus:
-                try:
-                    # TF2 推荐使用 experimental.set_memory_growth
-                    tf.config.experimental.set_memory_growth(gpu, True)
-                except Exception as e:
-                    print(f"[warn] 设置显存增长失败: {e}")
-            print("[info] GPU模式就绪（已启用显存按需增长）")
+            if torch.cuda.is_available():
+                device_count = torch.cuda.device_count()
+                device_name = torch.cuda.get_device_name(0) if device_count > 0 else "N/A"
+                print(f"[info] 物理GPU设备: {device_count} 个 ({device_name})")
+                print("[info] GPU模式就绪")
+                # PyTorch 默认按需分配显存，无需额外设置
+            else:
+                print("[warn] 未检测到可用GPU（CUDA），将使用CPU模式")
         else:
-            # 禁用所有GPU，使TF使用CPU
-            tf.config.set_visible_devices([], "GPU")
+            # 强制使用 CPU
+            os.environ["CUDA_VISIBLE_DEVICES"] = ""
             print("[info] 已设置CPU模式运行")
-    except Exception as e:  # pragma: no cover
-        print(f"[warn] TensorFlow 无法导入或GPU切换失败：{e}")
+    except Exception as e:
+        print(f"[warn] PyTorch 无法导包或GPU检测失败：{e}")
+
+
+def _convert_numpy_types(obj):
+    """将 NumPy 类型转换为 Python 原生类型，用于 JSON 序列化"""
+    import numpy as np
+    
+    if isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, dict):
+        return {k: _convert_numpy_types(v) for k, v in obj.items()}
+    elif isinstance(obj, (list, tuple)):
+        return [_convert_numpy_types(item) for item in obj]
+    return obj
+
 
 
 @dataclass
@@ -112,6 +121,8 @@ class SimpleCache:
 
     def put(self, key: str, payload: Dict[str, Any]) -> None:
         path = self._cache_path(key)
-        data = {"created_ts": time.time(), "payload": payload}
+        # 转换 NumPy 类型为 Python 原生类型
+        payload_clean = _convert_numpy_types(payload)
+        data = {"created_ts": time.time(), "payload": payload_clean}
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)

@@ -25,7 +25,7 @@ def detect_faces_bgr(img_bgr: np.ndarray) -> List[Dict[str, Any]]:
 
     faces = []
     # 直接传入 numpy 数组进行检测
-    detections = DeepFace.extract_faces(img_bgr, detector_backend="retinaface", enforce_detection=False)
+    detections = DeepFace.extract_faces(img_bgr, detector_backend="opencv", enforce_detection=False)
     for det in detections:
         face_img = det.get("face")
         region = det.get("facial_area") or det.get("region") or {}
